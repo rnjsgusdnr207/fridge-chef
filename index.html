@@ -115,8 +115,8 @@ button.pill{min-height:32px}
 .rc .why{font-size:14px;color:var(--mute);margin-top:6px}
 .rc .why b{color:var(--ink)}
 .tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;margin-bottom:5px}
-.t-now{background:var(--soft);color:var(--green)}.t-sub{background:var(--blue-soft);color:var(--blue)}.t-buy1{background:var(--amber-soft);color:var(--amber)}
-.g-sub .why b{color:var(--blue)}.g-buy1 .why b{color:var(--amber)}
+.t-now{background:var(--soft);color:var(--green)}.t-sub{background:var(--blue-soft);color:var(--blue)}.t-buy1,.t-near{background:var(--amber-soft);color:var(--amber)}
+.g-sub .why b{color:var(--blue)}.g-buy1 .why b,.g-near .why b{color:var(--amber)}
 .empty{text-align:center;padding:40px 12px;color:var(--mute)}
 .empty .em{font-size:48px}
 /* 상세 패널 */
@@ -130,7 +130,7 @@ button.pill{min-height:32px}
 .hero .pic{width:96px;height:96px;border-radius:24px;background:var(--sub);display:grid;place-items:center;font-size:54px;flex:none}
 .status{margin-top:16px;border-radius:16px;padding:14px 16px;border:2px solid}
 .status b{font-size:17px}
-.s-now{background:var(--soft);border-color:var(--green);color:var(--green)}.s-sub{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}.s-buy1,.s-no{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.s-now{background:var(--soft);border-color:var(--green);color:var(--green)}.s-sub{background:var(--blue-soft);border-color:var(--blue);color:var(--blue)}.s-buy1,.s-near,.s-no{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
 .status .small{color:var(--ink)}
 .ing{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
 .ing:first-child{border-top:0}
@@ -480,6 +480,11 @@ const R=[
 {id:'air-potato',n:'에어프라이어 감자구이',e:'🥔',t:25,tools:['air'],s:2,k:'side',ing:'감자 2, 식용유 1, 소금 0.3, 후추 0.1, 버터 1?',st:[['썰기','감자를 껍질째 웨지 모양으로 썰어 찬물에 5분 담가요.'],['버무리기','물기를 닦고 기름·소금·후추로 버무려요.'],['굽기','200도에서 10분, 뒤집어 8분 구워요. 버터를 올리면 더 고소해요.',1080]]},
 {id:'pizza-toast',n:'피자 토스트',e:'🍕',t:15,tools:['oven'],s:1,k:'side',ing:'식빵 2, 케첩 2, 모짜렐라 치즈 80, 소시지 2, 양파 0.3',st:[['토핑 준비','소시지는 동그랗게, 양파는 잘게 썰어요.'],['올리기','식빵에 케첩을 바르고 소시지·양파·모짜렐라 치즈를 올려요.'],['굽기','200도 오븐에서 치즈가 녹을 때까지 구워요.',480]]},
 {id:'geotjeori',n:'배추겉절이',e:'🥬',t:30,tools:[],s:2,k:'side',ing:'배추 300, 소금 1, 고춧가루 2, 액젓 1, 다진 마늘 0.5, 설탕 0.5, 쪽파 0.3?, 깨 0.3?',st:[['배추 절이기','배추를 먹기 좋게 찢어 소금을 뿌리고 20분 절인 뒤 헹궈 물기를 빼요.',1200],['양념 만들기','고춧가루·액젓·다진 마늘·설탕을 섞어요.'],['버무리기','배추에 양념을 넣고 살살 버무린 뒤 쪽파와 깨를 뿌려요.']]},
+{id:'cabbage-stirfry',n:'양배추볶음',e:'🥬',t:10,tools:['pan'],s:2,k:'side',ing:'양배추 300, 양파 0.5, 당근 0.3?, 간장 1, 식용유 1, 다진 마늘 0.3?, 후추 0.1?',st:[['썰기','양배추는 한입 크기로, 양파와 당근은 채 썰어요.'],['볶기','식용유를 두른 팬에 다진 마늘과 양파를 먼저 볶다가 양배추와 당근을 넣고 센 불에 볶아요.',180],['간하기','간장을 팬 가장자리에 둘러 향을 내고 후추를 뿌려요.']]},
+{id:'baechu-doenjangguk',n:'배춧국',e:'🍲',t:20,tools:['pot'],s:2,k:'soup',ing:'배추 200, 된장 1.5, 다진 마늘 0.5, 대파 0.3?, 쪽파 0.2?, 국간장 0.5?',st:[['배추 썰기','배추를 한입 크기로 썰어요.'],['된장 풀기','물 3컵(600ml)에 된장을 풀고 끓여요.',180],['배추 넣고 끓이기','배추와 다진 마늘을 넣고 배추가 부드러워질 때까지 끓여요.',480],['마무리','대파나 쪽파를 넣고 싱거우면 국간장으로 간을 맞춰요.']]},
+{id:'munamul',n:'무나물',e:'🥢',t:20,tools:['pan'],s:2,k:'side',ing:'무 300, 다진 마늘 0.3, 소금 0.5, 들기름 1?, 식용유 1?, 쪽파 0.2?, 깨 0.3?',st:[['채 썰기','무를 굵게 채 썰어요.'],['볶기','들기름(없으면 식용유)에 무와 다진 마늘을 볶아요.',120],['익히기','물 3큰술을 넣고 뚜껑을 덮어 무가 투명해질 때까지 익혀요.',360],['간하기','소금으로 간하고 쪽파와 깨를 뿌려요.']]},
+{id:'baechu-jeon',n:'배추전',e:'🥞',t:20,tools:['pan'],s:2,k:'main',ing:'배추 200, 부침가루 1, 식용유 2, 홍고추 0.5?, 풋고추 0.5?, 쪽파 0.2?',st:[['배추 손질','배추 잎을 한 장씩 떼어 줄기 부분을 칼등으로 두드려 납작하게 해요.'],['반죽','부침가루 1컵에 물 1컵을 섞어 묽은 반죽을 만들어요.'],['부치기','배추에 반죽을 얇게 입혀 식용유를 두른 팬에 앞뒤로 노릇하게 부쳐요. 고추를 올리면 예뻐요.',240]]},
+{id:'mujorim',n:'무조림',e:'🍲',t:30,tools:['pot'],s:2,k:'side',ing:'무 400, 간장 3, 고춧가루 1, 설탕 1, 다진 마늘 0.5, 양파 0.5?, 대파 0.3?, 쪽파 0.2?',spicy:1,st:[['무 썰기','무를 1.5cm 두께 반달 모양으로 썰어요.'],['양념 만들기','간장·고춧가루·설탕·다진 마늘에 물 1컵을 섞어요.'],['조리기','냄비에 무와 양파를 깔고 양념을 부어 중약불에서 국물이 자작해질 때까지 조려요.',1200],['마무리','대파나 쪽파를 올려요.']]},
 {id:'musaengchae',n:'무생채',e:'🥕',t:15,tools:[],s:2,k:'side',ing:'무 300, 고춧가루 1, 식초 1, 설탕 1, 다진 마늘 0.3, 소금 0.5, 대파 0.2?',st:[['채 썰기','무를 가늘게 채 썰어요.'],['고춧물 들이기','무에 고춧가루를 먼저 버무려 빨갛게 물들여요.'],['간하기','식초·설탕·다진 마늘·소금을 넣고 무쳐요. 대파를 넣어요.']]},
 {id:'bibim-noodle',n:'비빔국수',e:'🍜',t:15,tools:['pot'],s:1,k:'noodle',ing:'소면 100, 고추장 1.5, 식초 1, 설탕 1, 참기름 1, 오이 0.3, 계란 1?',st:[['양념장','고추장·식초·설탕·참기름을 섞어요.'],['면 삶기','끓는 물에 소면을 삶고 끓어오르면 찬물 반 컵을 부어요.',180],['헹구기','찬물에 박박 비벼 헹궈 물기를 빼요.'],['비비기','양념장에 비비고 채 썬 오이(·삶은 계란)를 올려요.']]}
 ];
@@ -535,24 +540,26 @@ const servings=r=>st.f.serv||r.s;
 
 /* ============ 추천 엔진 ============ */
 function analyze(r,serv=servings(r)){
-  const k=serv/r.s;const lines=[];let missing=[],subs=[],low=[];
+  const k=serv/r.s;const lines=[];let missing=[],subs=[],low=[],seas=[];
   for(const it of r.items){const need=it.q*k;const I=info(it.n);
     if(have(it.n)){const inv=invOf(it.n);const short=inv&&inv.q<need-1e-6;if(short)low.push(it.n);lines.push({...it,need,status:short?'low':'have',inv});continue}
     if(it.opt){lines.push({...it,need,status:'opt'});continue}
     const opt=(SUBS[it.n]||[]).find(o=>o.u.every(([n])=>n!==it.n&&have(n)));
     if(opt){subs.push({from:it.n,...opt,need});lines.push({...it,need,status:'sub',sub:opt});continue}
+    // 소금·식초 같은 양념은 집에 있는 경우가 많아 요리를 막지 않고 '확인할 양념'으로 따로 모은다
+    if(isPantry(it.n)){seas.push(it.n);lines.push({...it,need,status:'seas'});continue}
     missing.push(it.n);lines.push({...it,need,status:'miss'})}
-  const group=missing.length===0?(subs.length?'sub':'now'):missing.length===1?'buy1':'no';
+  const group=missing.length===0?(subs.length?'sub':'now'):missing.length===1?'buy1':missing.length<=3?'near':'no';
   let urg=0,urgItem=null;
   for(const l of lines)if(l.status==='have'||l.status==='low'){if(l.inv){const d=left(l.inv.exp);if(d<=3&&(4-d)>urg){urg=4-d;urgItem=l.inv}}}
   for(const s of subs)for(const[n]of s.u){const inv=invOf(n);if(inv){const d=left(inv.exp);if(d<=3&&(4-d)>urg){urg=4-d;urgItem=inv}}}
-  return{r,lines,missing,subs,low,group,urg,urgItem,k}}
+  return{r,lines,missing,subs,low,seas,group,urg,urgItem,k}}
 function passFilter(r){const f=st.f;
   if(f.time&&(f.time===61?r.t<60:r.t>f.time))return false;
   if(f.tool){if(f.tool==='micro'&&!r.tools.every(t=>t==='micro'))return false;if(f.tool==='pan'&&!r.tools.every(t=>t==='pan'))return false;if((f.tool==='air'||f.tool==='oven')&&!r.tools.includes(f.tool))return false}
   if(f.veg&&r.meat)return false;if(f.mild&&r.spicy>=2)return false;
   if(f.al.length&&r.al.some(a=>f.al.includes(a)))return false;return true}
-function recommend(){return R.filter(passFilter).map(r=>analyze(r)).filter(a=>a.group!=='no').sort((a,b)=>b.urg-a.urg||a.missing.length-b.missing.length||a.subs.length-b.subs.length||a.r.t-b.r.t)}
+function recommend(){return R.filter(passFilter).map(r=>analyze(r)).filter(a=>a.group!=='no').sort((a,b)=>b.urg-a.urg||a.missing.length-b.missing.length||a.seas.length-b.seas.length||a.subs.length-b.subs.length||a.r.t-b.r.t)}
 function urgentItems(){return st.inv.filter(i=>i.q>0&&left(i.exp)<=3).sort((a,b)=>left(a.exp)-left(b.exp))}
 const usesItem=(a,n)=>a.lines.some(l=>l.n===n&&(l.status==='have'||l.status==='low'))||a.subs.some(s=>s.u.some(([x])=>x===n));
 const dayTxt=d=>d<0?`${-d}일 지났어요`:d===0?'오늘까지':d===1?'내일까지':`${d}일 남음`;
@@ -574,7 +581,7 @@ function vFridge(){
     magnet=`<button class="magnet" data-act="urgent" data-n="${esc(u.n)}"><span class="em">${info(u.n).e}</span><span class="grow"><b>${esc(josa(u.n,'이','가'))} ${left(u.exp)<=0?'오늘까지예요':left(u.exp)+'일 남았어요'}</b><br><span class="small">${n?`${n}가지 요리가 가능해요. 먼저 써요`:'이 재료로 할 요리를 찾아봐요'}</span></span><span aria-hidden="true">›</span></button>`}
   const groups=CATS.map(c=>{const list=items.filter(i=>(info(i.n).c==='양념'?null:(CATS.includes(info(i.n).c)?info(i.n).c:'기타'))===c).sort((a,b)=>left(a.exp)-left(b.exp));
     if(!list.length)return'';return`<div class="shelf"><h3>${c}</h3>${list.map(i=>`<button class="item" data-act="editItem" data-id="${i.id}"><span class="em">${info(i.n).e}</span><span class="grow"><span class="nm">${esc(i.n)}</span><br><span class="qt">${fmtQ(i.q,info(i.n).u)}</span></span>${expPill(i.exp)}</button>`).join('')}</div>`}).join('');
-  return`<div class="fhead"><section class="door"><div class="big">${items.length}<span style="font-size:20px;font-weight:700"> 가지 재료</span></div><p>${items.length?`지금 재료로 <b>${recommend().filter(a=>a.group!=='buy1').length}가지</b> 요리를 바로 만들 수 있어요`:'재료를 등록하면 오늘 만들 요리를 찾아 줘요'}</p>${magnet}</section>
+  return`<div class="fhead"><section class="door"><div class="big">${items.length}<span style="font-size:20px;font-weight:700"> 가지 재료</span></div><p>${items.length?`지금 재료로 <b>${recommend().filter(a=>a.group==='now'||a.group==='sub').length}가지</b> 요리를 바로 만들 수 있어요`:'재료를 등록하면 오늘 만들 요리를 찾아 줘요'}</p>${magnet}</section>
   <div class="regbox"><button class="shoot" data-act="regPhoto"><span class="shoot-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span class="grow"><b>냉장고 사진 찍기</b><span>찍으면 AI가 재료를 찾아 줘요</span></span><span aria-hidden="true" style="font-size:22px">›</span></button>
   <div class="reg">
     <button data-act="regAlbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>앨범 사진</button>
@@ -586,7 +593,7 @@ function vFridge(){
   ${groups?`<div class="shelves">${groups}</div>`:`<div class="empty"><div class="em">🧊</div><p>냉장고가 비어 있어요.<br>위에서 사진을 찍거나 직접 입력해 재료를 등록해요.</p><p class="small">소금, 간장 같은 양념은 위의 <b>양념</b> 버튼에서 눌러 두면 추천이 더 정확해져요.</p><button class="btn ghost" style="margin-top:6px" data-act="resetDemo">예시 재료로 둘러보기</button></div>`}`}
 function vRecs(){
   const all=recommend();const f=st.f;
-  const by={now:all.filter(a=>a.group==='now'),sub:all.filter(a=>a.group==='sub'),buy1:all.filter(a=>a.group==='buy1')};
+  const by={now:all.filter(a=>a.group==='now'),sub:all.filter(a=>a.group==='sub'),buy1:all.filter(a=>a.group==='buy1'||a.group==='near')};
   const list=by[recGroup];const urg=urgentItems()[0];
   const fchip=(act,val,label,on)=>`<button class="chip ${on?'on':''}" data-act="${act}" data-v="${val}" aria-pressed="${on}">${label}</button>`;
   const filters=`<div class="filters" role="toolbar" aria-label="필터">
@@ -596,13 +603,15 @@ function vRecs(){
   const card=a=>{const r=a.r;let why='';
     if(a.group==='sub')why=a.subs.map(s=>`<b>${esc(s.from)}</b> 대신 ${s.u.map(([n])=>esc(n)).join('+')}`).join(', ');
     else if(a.group==='buy1')why=`<b>${esc(a.missing[0])}</b>만 사면 돼요`;
-    else why='지금 재료로 바로 만들 수 있어요';
-    return`<button class="rc g-${a.group}" data-act="recipe" data-id="${r.id}"><span class="pic" aria-hidden="true">${r.e}</span><span class="grow"><span class="tag t-${a.group}">${({now:'바로 가능',sub:'대체 가능',buy1:'1개만 사면'})[a.group]}</span><h3>${esc(r.n)}</h3><span class="meta"><span class="pill gray">${r.t}분</span><span class="pill gray">${r.tools.length?r.tools.map(t=>TOOLS[t]).join('·'):'불 없이'}</span><span class="pill gray">${servings(r)}인분</span>${a.urgItem?`<span class="pill red">${esc(a.urgItem.n)} 먼저</span>`:''}${r.spicy>=2?'<span class="pill amber">매콤</span>':''}</span><span class="why" style="display:block">${why}</span></span></button>`};
+    else if(a.group==='near')why=`<b>${a.missing.map(esc).join(', ')}</b> ${a.missing.length}개를 사면 돼요`;
+    else why=a.seas.length?'주재료는 다 있어요':'지금 재료로 바로 만들 수 있어요';
+    if(a.seas.length)why+=`<br><span class="small">양념 확인: ${a.seas.map(esc).join(', ')}</span>`;
+    return`<button class="rc g-${a.group}" data-act="recipe" data-id="${r.id}"><span class="pic" aria-hidden="true">${r.e}</span><span class="grow"><span class="tag t-${a.group}">${({now:'바로 가능',sub:'대체 가능',buy1:'1개만 사면',near:'조금만 사면'})[a.group]}</span><h3>${esc(r.n)}</h3><span class="meta"><span class="pill gray">${r.t}분</span><span class="pill gray">${r.tools.length?r.tools.map(t=>TOOLS[t]).join('·'):'불 없이'}</span><span class="pill gray">${servings(r)}인분</span>${a.urgItem?`<span class="pill red">${esc(a.urgItem.n)} 먼저</span>`:''}${r.spicy>=2?'<span class="pill amber">매콤</span>':''}</span><span class="why" style="display:block">${why}</span></span></button>`};
   return`${urg?`<div class="alert"><span style="font-size:28px">${info(urg.n).e}</span><span class="grow"><b>${esc(josa(urg.n,'이','가'))} ${left(urg.exp)<=0?'오늘까지예요':left(urg.exp)+'일 남았어요'}.</b> 곧 상할 재료를 쓰는 요리를 맨 위에 올렸어요.</span></div>`:''}
   <div class="seg" role="group" aria-label="추천 분류">
    <button data-act="group" data-g="now" aria-pressed="${recGroup==='now'}">바로 가능<span>${by.now.length}개</span></button>
    <button data-act="group" data-g="sub" aria-pressed="${recGroup==='sub'}">대체 가능<span>${by.sub.length}개</span></button>
-   <button data-act="group" data-g="buy1" aria-pressed="${recGroup==='buy1'}">1개만 사면<span>${by.buy1.length}개</span></button>
+   <button data-act="group" data-g="buy1" aria-pressed="${recGroup==='buy1'}">조금만 사면<span>${by.buy1.length}개</span></button>
   </div>${filters}
   ${list.length?`<div class="rlist">${list.map(card).join('')}</div>`:`<div class="empty"><div class="em">🍽️</div><p>${!st.inv.some(i=>i.q>0)?'냉장고가 비어 있어요.<br>재료를 등록하면 만들 수 있는 요리가 여기에 나와요.':all.length?'이 분류에는 아직 요리가 없어요.<br>다른 분류를 눌러 봐요.':'조건에 맞는 요리가 없어요.<br>필터를 풀거나 재료를 더 등록해요.'}</p>${!st.inv.some(i=>i.q>0)?'<button class="btn primary" data-act="home">재료 등록하러 가기</button>':st.pantry.length<6?'<p class="small">소금, 설탕, 간장 같은 양념을 골라 두면 만들 수 있는 요리가 훨씬 많아져요.</p><button class="btn primary" data-act="pantry">양념 고르기</button>':''}</div>`}
   ${linkBox()}
@@ -644,13 +653,14 @@ recipe(p){const r=RX[p.id];const serv=servings(r);const a=analyze(r,serv);const 
     if(l.status==='have')stt='<span class="pill">있음</span>';
     else if(l.status==='low')stt=`<span class="pill amber">조금 부족 (${fmtQ(l.inv.q,I.u)} 있음)</span>`;
     else if(l.status==='opt')stt='<span class="pill gray">없어도 돼요</span>';
+    else if(l.status==='seas')stt=`<button class="pill amber" data-act="addShop" data-n="${esc(l.n)}" data-for="${esc(r.n)}">양념 확인 · 없으면 담기</button>`;
     else if(l.status==='miss')stt=`<button class="pill red" data-act="addShop" data-n="${esc(l.n)}" data-for="${esc(r.n)}">없음 · 장보기 담기</button>`;
     else if(l.status==='sub'){stt='<span class="pill blue">대체</span>';const s=l.sub;
       extra=`<div class="subcard"><div class="swap"><span class="from">${esc(l.n)}</span><span class="arr">→</span>${s.u.map(([n,k])=>`<span class="to">${esc(n)} ${fmtQ(l.need*k,info(n).u)}</span>`).join('<span class="arr">+</span>')}</div><dl><dt>역할</dt><dd>${esc(s.r)}. ${esc(s.why)}</dd><dt>맛 변화</dt><dd>${esc(s.chg)}</dd></dl></div>`}
     return`<div class="ing"><span class="em">${I.e}</span><span class="grow"><b>${esc(l.n)}</b> <span class="mute">${isPantry(l.n)&&l.need<1?'':q}${l.opt?' · 선택':''}</span>${extra}</span><span class="st">${stt}</span></div>`};
-  const gtxt={now:['바로 가능','지금 재료로 100% 만들 수 있어요'],sub:['대체 가능',`없는 재료 ${a.subs.length}개를 가진 재료로 바꿔요`],buy1:['1개만 사면 가능',`${esc(a.missing[0])}만 사면 돼요`],no:['재료가 더 필요해요',`${a.missing.map(esc).join(', ')}이(가) 없어요`]}[a.group];
+  const gtxt={now:['바로 가능','지금 재료로 100% 만들 수 있어요'],sub:['대체 가능',`없는 재료 ${a.subs.length}개를 가진 재료로 바꿔요`],buy1:['1개만 사면 가능',`${esc(a.missing[0])}만 사면 돼요`],near:['조금만 사면 가능',`${a.missing.map(esc).join(', ')}만 사면 돼요`],no:['재료가 더 필요해요',`${a.missing.map(esc).join(', ')}이(가) 없어요`]}[a.group];
   return{title:r.n,body:`<div class="hero"><div class="pic">${r.e}</div><div><h1>${esc(r.n)}</h1><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span class="pill gray">${r.t}분</span><span class="pill gray">${r.tools.length?r.tools.map(t=>TOOLS[t]).join('·'):'불 없이'}</span>${r.spicy>=2?'<span class="pill amber">매콤</span>':''}${vid?'<span class="pill blue">장면 영상 연결됨</span>':''}</div></div></div>
-   <div class="status s-${a.group}"><b>${gtxt[0]}</b><br><span class="small">${gtxt[1]}</span></div>
+   <div class="status s-${a.group}"><b>${gtxt[0]}</b><br><span class="small">${gtxt[1]}${a.seas.length?`<br>집에 있는지 확인할 양념: ${a.seas.map(esc).join(', ')}`:''}</span></div>
    <div class="sec"><h2>재료</h2><div class="stepper" aria-label="인원수"><button data-act="serv" data-d="-1" aria-label="인원 줄이기">−</button><output>${serv}인분</output><button data-act="serv" data-d="1" aria-label="인원 늘리기">+</button></div></div>
    <div class="card">${a.lines.map(line).join('')}</div>
    <div class="sec"><h2>순서</h2></div><ol style="margin:0;padding-left:22px">${r.st.map(s=>`<li style="margin-bottom:8px"><b>${esc(s[0])}</b> <span class="mute">${esc(s[1])}</span></li>`).join('')}</ol>${linksBlock(r)}`,
