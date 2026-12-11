@@ -976,6 +976,7 @@ function ocrParse(text){const keys=[...Object.keys(ING),...Object.keys(ALIAS)].s
 // 인터넷 연결 자체가 막힌 경우(미리보기 화면의 보안 제한, 오프라인)를 알아듣기 쉽게 바꾼다
 function netMsg(e){const m=String(e&&e.message||e||'');
   if(/load failed|failed to fetch|networkerror|network request failed/i.test(m)){if(navigator.onLine===false)return '인터넷에 연결되어 있지 않아요. 연결한 뒤 다시 해 보세요.';
+    if(st.ai==='server')return '사진 인식 서버에 연결하지 못했어요. 서버가 아직 준비 중이거나 인터넷이 불안정할 수 있어요. 설정에서 Gemini(내 무료 키)를 골라 쓸 수도 있어요.';
     const preview=!/github\.io$|^localhost$/.test(location.hostname)&&location.protocol!=='file:'&&!window.Capacitor;
     return preview?'AI에 연결하지 못했어요. claude.ai 미리보기 화면 안에서는 보안 때문에 AI 연결이 막혀요. 브라우저에서 직접 연 앱에서 다시 해 보세요.':'AI 서버에 연결하지 못했어요('+m+'). 학교·회사 와이파이가 막고 있거나 사파리 콘텐츠 차단기가 막았을 수 있어요. 설정의 [연결 테스트]로 확인해 보세요.'}
   return m+'. 직접 더해 주세요.'}
