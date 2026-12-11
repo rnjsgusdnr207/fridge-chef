@@ -276,7 +276,7 @@ select.input{appearance:auto}
  h1{font-size:32px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.seg{display:flex;gap:6px;margin-top:6px}.seg label{flex:1;cursor:pointer}.seg input{position:absolute;opacity:0;pointer-events:none}.seg span{display:block;text-align:center;padding:10px 8px;border:1.5px solid var(--line);border-radius:12px;font-weight:700;font-size:14px}.seg input:checked+span{border-color:var(--green);background:var(--green);color:#fff}.seg input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
+.aiseg{display:flex;gap:6px;margin-top:6px}.aiseg label{flex:1;cursor:pointer}.aiseg input{position:absolute;opacity:0;pointer-events:none}.aiseg span{display:block;text-align:center;padding:8px 6px;line-height:1.3;border:1.5px solid var(--line);border-radius:12px;font-weight:700;font-size:14px}.aiseg small{font-weight:500;font-size:11.5px;opacity:.8}.aiseg input:checked+span{border-color:var(--green);background:var(--green);color:#fff}.aiseg input:focus-visible+span{outline:2px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -516,11 +516,11 @@ const left=exp=>exp?Math.round((parseD(exp)-today())/864e5):999;
 const uid=()=>Math.random().toString(36).slice(2,9);
 const DEFAULT_PANTRY=['소금','후추','식용유','간장','설탕','참기름','깨','고춧가루','고추장','된장','케첩','마요네즈','꿀','올리고당','레몬즙','밀가루','부침가루','카레가루'];
 function demoFridge(){return[['양파',2,10],['계란',4,12],['두부',.5,3],['대파',1,5],['애호박',1,2],['우유',3,4],['버터',6,40],['김치',400,20],['밥',2,1],['라면',2,120],['슬라이스 치즈',3,20],['파스타면',300,200],['베이컨',4,4],['감자',2,15],['크래커',12,40],['오이',1,3],['토마토',2,4],['닭고기',300,1],['다진 마늘',3,10]].map(([n,q,d])=>({id:uid(),n,q,exp:addDays(d)}))}
-let st={inv:S.get('inv',null),pantry:S.get('pantry',null),shop:S.get('shop',[]),hist:S.get('hist',[]),videos:S.get('videos',{}),key:S.get('key',''),gkey:S.get('gkey',''),ai:S.get('ai','gemini'),best:S.get('best',{}),links:S.get('links',{}),f:S.get('f',{time:0,tool:'',veg:false,mild:false,al:[],serv:0})};
+let st={inv:S.get('inv',null),pantry:S.get('pantry',null),shop:S.get('shop',[]),hist:S.get('hist',[]),videos:S.get('videos',{}),key:S.get('key',''),gkey:S.get('gkey',''),ai:S.get('ai','server'),server:S.get('server',''),best:S.get('best',{}),links:S.get('links',{}),f:S.get('f',{time:0,tool:'',veg:false,mild:false,al:[],serv:0})};
 // 처음 열면 냉장고와 양념이 비어 있다. 예전 버전이 자동으로 채운 예시 데이터는 한 번 비운다.
 if(S.get('v',0)<2){st.inv=[];st.pantry=[];st.shop=[];st.hist=[];S.set('v',2)}
 if(!st.inv)st.inv=[];if(!st.pantry)st.pantry=[];
-const save=()=>{['inv','pantry','shop','hist','videos','key','gkey','ai','f','best','links'].forEach(k=>S.set(k,st[k]))};
+const save=()=>{['inv','pantry','shop','hist','videos','key','gkey','ai','server','f','best','links'].forEach(k=>S.set(k,st[k]))};
 save();
 
 /* ============ 공통 도우미 ============ */
@@ -549,7 +549,7 @@ function analyze(r,serv=servings(r)){
     // 소금·식초 같은 양념은 집에 있는 경우가 많아 요리를 막지 않고 '확인할 양념'으로 따로 모은다
     if(isPantry(it.n)){seas.push(it.n);lines.push({...it,need,status:'seas'});continue}
     missing.push(it.n);lines.push({...it,need,status:'miss'})}
-  const group=missing.length===0?(subs.length?'sub':'now'):missing.length===1?'buy1':missing.length<=3?'near':'no';
+  const group=missing.length===0?(subs.length?'sub':'now'):!lines.some(l=>(l.status==='have'||l.status==='low'||l.status==='sub')&&!isPantry(l.n))?'no':missing.length===1?'buy1':missing.length<=3?'near':'no';
   let urg=0,urgItem=null;
   for(const l of lines)if(l.status==='have'||l.status==='low'){if(l.inv){const d=left(l.inv.exp);if(d<=3&&(4-d)>urg){urg=4-d;urgItem=l.inv}}}
   for(const s of subs)for(const[n]of s.u){const inv=invOf(n);if(inv){const d=left(inv.exp);if(d<=3&&(4-d)>urg){urg=4-d;urgItem=inv}}}
@@ -881,9 +881,17 @@ function addToFridge(items){let n=0;for(const it of items){if(isPantry(it.n)){if
 function openConfirm(items,img,note){openScreen('confirm',{c:{items,img,note}})}
 
 /* 사진 → AI 인식 */
-const AI_NAME={gemini:'Gemini',claude:'Claude'};
-const aiKey=()=>st.ai==='claude'?st.key:st.gkey;
+const AI_NAME={server:'냉장고 셰프 서버',gemini:'Gemini',claude:'Claude'};
+// 기본 서버: AI 키는 서버에만 있어서 사용자는 키가 필요 없다
+const DEFAULT_SERVER=location.hostname.endsWith('.vercel.app')?location.origin+'/api/recognize':'https://fridge-chef.vercel.app/api/recognize';
+const serverUrl=()=>(st.server||DEFAULT_SERVER).trim();
+const aiKey=()=>st.ai==='claude'?st.key:st.ai==='gemini'?st.gkey:'server';
 const hasAI=()=>!!aiKey();
+async function callServer(dataUrl,receipt,known){
+  const res=await fetch(serverUrl(),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:dataUrl.split(',')[1],receipt:!!receipt,known})});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(j.error||('서버 요청이 실패했어요 ('+res.status+')'));
+  return j}
 function readImage(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1568,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85))};im.onerror=rej;im.src=fr.result};fr.onerror=rej;fr.readAsDataURL(file)})}
 const SCHEMA={type:'object',properties:{items:{type:'array',items:{type:'object',properties:{name:{type:'string'},qty:{type:'number'},unit:{type:'string'},confidence:{type:'string',enum:['high','low']}},required:['name','qty','unit','confidence'],additionalProperties:false}}},required:['items'],additionalProperties:false};
 async function callClaude(dataUrl,prompt){
@@ -920,6 +928,7 @@ async function callGemini(dataUrl,prompt){
   const txt=(c.content?.parts||[]).map(x=>x.text||'').join('');return JSON.parse(txt)}
 async function aiRecognize(dataUrl,receipt){
   const known=Object.values(ING).map(i=>`${i.n}(${i.u})`).join(', ');
+  if(st.ai==='server')return parseItems(await callServer(dataUrl,receipt,known));
   const common=`목록에 있는 재료는 목록의 이름과 단위를 그대로 쓰세요: ${known}
 목록에 없는 재료는 짧은 한국어 이름으로 쓰세요. 단위가 g인 재료는 그램 수로, 일부만 있으면 0.5처럼 소수로 쓰세요.
 확실하면 confidence를 high, 정체나 양이 확실하지 않으면 low로 하세요.`;
@@ -934,7 +943,9 @@ ${common}`:`이 사진은 냉장고 안이나 식재료입니다. 사진을 구�
 - 개수를 세서 양을 정하세요. 잘린 것은 남은 만큼만 세세요.
 ${common}`;
   const data=st.ai==='claude'?await callClaude(dataUrl,prompt):await callGemini(dataUrl,prompt);
-  return data.items.map(x=>{let n=String(x.name).trim();if(!ING[n]&&ALIAS[n])n=ALIAS[n];let q=+x.qty||defQ(n);const un=String(x.unit||'').trim();const U=info(n).u;if(U==='g'){if(/kg|킬로/i.test(un))q*=1000;else if(!/^(g|그램)$/i.test(un))q*=(PIECE[n]||200)}else if(un&&U&&un!==U&&UCONV[n]?.[un])q*=UCONV[n][un];return{n,q:Math.round(q*100)/100,low:x.confidence==='low'}}).filter(x=>x.n)}
+  return parseItems(data)}
+function parseItems(data){
+  return (data.items||[]).map(x=>{let n=String(x.name).trim();if(!ING[n]&&ALIAS[n])n=ALIAS[n];let q=+x.qty||defQ(n);const un=String(x.unit||'').trim();const U=info(n).u;if(U==='g'){if(/kg|킬로/i.test(un))q*=1000;else if(!/^(g|그램)$/i.test(un))q*=(PIECE[n]||200)}else if(un&&U&&un!==U&&UCONV[n]?.[un])q*=UCONV[n][un];return{n,q:Math.round(q*100)/100,low:x.confidence==='low'}}).filter(x=>x.n)}
 // g 단위 재료를 AI가 개수로 답했을 때 쓰는 한 개(통·봉) 무게
 const PIECE={'배추':2000,'무':1200,'양배추':1000,'버섯':150,'생강':30,'김치':500,'떡볶이떡':500,'떡국떡':500,'파스타면':500,'소면':500,'당면':300,'돼지고기':600,'소고기':600,'닭고기':1000,'새우':300,'멸치':100,'오징어':300,'연어':300,'굴':200,'바지락':300,'모짜렐라 치즈':200};
 // 단위가 다르게 왔을 때 바꾸는 비율 (예: 깐 마늘 5쪽 ≈ 다진 마늘 1큰술)
@@ -1053,8 +1064,13 @@ delLink(d){st.links[d.rid]=(st.links[d.rid]||[]).filter(x=>x.id!==d.lid);save();
 useAsScene(d){const L=linkInfo(d.url);openScreen('videoEdit',{id:d.rid,yt:L.yt})},
 closeSheet,
 async aiTest(){const out=$('#aiTestOut');const f=$('#sheet form[data-form=key]');const v=f?Object.fromEntries(new FormData(f)):{};
-  const ai=v.ai==='claude'?'claude':'gemini';const key=(ai==='claude'?(v.k||''):(v.g||'')).replace(/[\s\u200b-\u200d\ufeff]/g,'');
+  const ai=['server','gemini','claude'].includes(v.ai)?v.ai:'server';const key=(ai==='claude'?(v.k||''):(v.g||'')).replace(/[\s\u200b-\u200d\ufeff]/g,'');
   const log=t=>{out.textContent+=(out.textContent?'\n':'')+t};out.textContent='';
+  if(ai==='server'){const u=(v.sv||'').trim()||DEFAULT_SERVER;log('서버: '+u);
+    try{const r=await fetch(u);const j=await r.json().catch(()=>({}));log('서버 응답: '+r.status);
+      log(r.ok&&j.configured?'✅ 연결 성공! 키 없이 사진을 읽을 수 있어요 ('+j.provider+')':r.ok?'❌ 서버는 켜져 있지만 AI 키가 설정되지 않았어요. Vercel 환경 변수를 확인하세요.':'❌ '+(j.error||'서버 오류'))}
+    catch(e){log('❌ 서버에 닿지 못했어요: '+(e.message||e));log('→ 서버 주소가 맞는지, 서버가 배포됐는지 확인하세요. 그동안은 Gemini(내 무료 키)를 쓰면 돼요.')}
+    return}
   if(!key){log('키 칸이 비어 있어요.');return}
   log(`AI: ${AI_NAME[ai]} · 키 ${key.length}글자 · ${key.slice(0,3)}… 로 시작`);
   log('주소: '+location.origin+(navigator.onLine===false?' · 오프라인':''));
@@ -1067,7 +1083,8 @@ async aiTest(){const out=$('#aiTestOut');const f=$('#sheet form[data-form=key]')
   catch(e){log('❌ 서버에 닿지 못했어요: '+(e.name||'')+' '+(e.message||e));log('→ 와이파이를 바꾸거나 휴대폰 데이터(핫스팟)로 해 보세요.\n→ 사파리 주소창 왼쪽 메뉴에서 [콘텐츠 차단기 끄기]를 눌러 보세요.\n→ 설정 > Apple 계정 > iCloud > 비공개 릴레이를 잠시 꺼 보세요.')}},
 settings(){const vids=Object.keys(st.videos).length;sheet(`<h2>설정</h2>
   <form data-form="key"><div class="field"><span>사진 인식 AI</span>
-    <div class="seg"><label><input type="radio" name="ai" value="gemini" ${st.ai!=='claude'?'checked':''}><span>Gemini (무료 키)</span></label><label><input type="radio" name="ai" value="claude" ${st.ai==='claude'?'checked':''}><span>Claude (유료)</span></label></div></div>
+    <div class="aiseg"><label><input type="radio" name="ai" value="server" ${st.ai==='server'?'checked':''}><span>기본 서버<br><small>키 필요 없음</small></span></label><label><input type="radio" name="ai" value="gemini" ${st.ai==='gemini'?'checked':''}><span>Gemini<br><small>내 무료 키</small></span></label><label><input type="radio" name="ai" value="claude" ${st.ai==='claude'?'checked':''}><span>Claude<br><small>내 유료 키</small></span></label></div></div>
+  <details style="margin-top:10px"><summary class="small mute">서버 주소 바꾸기</summary><input class="input" name="sv" value="${esc(st.server)}" placeholder="${esc(DEFAULT_SERVER)}" autocomplete="off" style="margin-top:6px"></details>
   <label class="field"><span>Gemini API 키</span><input class="input" name="g" type="password" value="${esc(st.gkey)}" placeholder="AQ... 또는 AIza..." autocomplete="off"></label>
   <p class="small mute" style="margin:4px 0 0">aistudio.google.com에 구글 계정으로 들어가 <b>Get API key</b>를 누르면 카드 없이 무료 키를 받을 수 있어요. 키 세부정보 창의 <b>키 복사</b> 버튼으로 복사해 붙여 넣으세요. 무료 키는 사용 횟수에 제한이 있고, 보낸 사진이 구글 서비스 개선에 쓰일 수 있어요.</p>
   <label class="field" style="margin-top:12px"><span>Claude API 키 (Anthropic)</span><input class="input" name="k" type="password" value="${esc(st.key)}" placeholder="sk-ant-..." autocomplete="off"></label>
@@ -1078,7 +1095,7 @@ settings(){const vids=Object.keys(st.videos).length;sheet(`<h2>설정</h2>
   <button class="btn block" style="margin-top:8px" data-act="copyVideos">영상 연결 정보 복사</button>
   <div class="sec"><h2>데이터</h2></div>
   <div class="row"><button class="btn ghost grow" data-act="resetDemo">예시 냉장고로</button><button class="btn ghost grow" data-act="clearAll">모두 비우기</button></div>
-  <p class="small mute" style="margin-top:14px">냉장고 셰프 데모 · 레시피 ${R.length}개 · 데이터는 이 기기에만 저장돼요.</p>`)},
+  <p class="small mute" style="margin-top:14px">냉장고 셰프 데모 · 레시피 ${R.length}개 · 데이터는 이 기기에만 저장돼요. · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>`)},
 copyVideos(){const t=JSON.stringify(st.videos);navigator.clipboard?.writeText(t).then(()=>toast('복사했어요'),()=>sheet(`<h2>영상 연결 정보</h2><textarea class="input" readonly style="min-height:160px">${esc(t)}</textarea>`))||sheet(`<h2>영상 연결 정보</h2><textarea class="input" readonly style="min-height:160px">${esc(t)}</textarea>`)},
 resetDemo(){st.inv=demoFridge();st.pantry=[...DEFAULT_PANTRY];save();closeSheet();render();toast('예시 냉장고를 채웠어요')},
 clearAll(d,b){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 비워요';return}st.inv=[];st.pantry=[];st.shop=[];st.hist=[];save();closeSheet();render();toast('모두 비웠어요')}
@@ -1089,7 +1106,7 @@ document.addEventListener('submit',e=>{const f=e.target;const k=f.dataset.form;i
   if(k==='cadd'){const c=stack[stack.length-1].p.c;parseText(v.t||'',true).forEach(it=>{const ex=c.items.find(x=>x.n===it.n);if(ex)ex.q+=it.q;else c.items.push(it)});renderLayer()}
   if(k==='item'){const it=st.inv.find(i=>i.id===f.dataset.id);it.q=Math.max(0,+v.q||0);if(v.exp)it.exp=v.exp;st.inv=st.inv.filter(i=>i.q>0);save();closeSheet();render()}
   if(k==='shopAdd'){const n=(v.n||'').trim();if(!n)return;const parsed=parseText(n,false)[0];A.addShop({n:parsed?parsed.n:n})}
-  if(k==='key'){st.key=(v.k||'').trim();st.gkey=(v.g||'').replace(/[\s\u200b-\u200d\ufeff]/g,'');st.ai=v.ai==='claude'?'claude':'gemini';if(!aiKey()&&(st.ai==='claude'?st.gkey:st.key))st.ai=st.ai==='claude'?'gemini':'claude';save();closeSheet();toast(hasAI()?AI_NAME[st.ai]+' AI로 사진을 읽어요':'키가 없어요. 사진은 직접 고르고, 영수증은 기기 안에서 읽어요')}
+  if(k==='key'){st.key=(v.k||'').trim();st.gkey=(v.g||'').replace(/[\s\u200b-\u200d\ufeff]/g,'');st.ai=['server','gemini','claude'].includes(v.ai)?v.ai:'server';st.server=(v.sv||'').trim();if(!aiKey())st.ai='server';save();closeSheet();toast(hasAI()?AI_NAME[st.ai]+' AI로 사진을 읽어요':'키가 없어요. 사진은 직접 고르고, 영수증은 기기 안에서 읽어요')}
   if(k==='link'||k==='linkOpen'||k==='linkSave'){const url=k==='linkSave'?f.dataset.url:(v.url||'').trim();const L=linkInfo(url);if(!L){toast('http로 시작하는 링크를 붙여 넣어 주세요');return}
     if(k==='linkOpen'){openScreen('link',{url:L.url});return}
     const rid=k==='link'?f.dataset.rid:v.rid;const list=st.links[rid]=st.links[rid]||[];if(!list.some(x=>x.url===L.url))list.push({id:uid(),url:L.url,memo:(v.memo||'').trim()});save();
